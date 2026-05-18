@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS-SOC // Security Operations Center</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════ MATRIX RAIN CANVAS ═══════════════ -->
+<canvas id="matrix-bg"></canvas>
+
+<!-- ═══════════════ BOOT SEQUENCE ═══════════════ -->
+<div id="boot">
+  <div class="boot-inner">
+    <pre class="boot-ascii">
+ ███╗   ██╗███████╗██╗  ██╗██╗   ██╗███████╗      ███████╗ ██████╗  ██████╗
+ ████╗  ██║██╔════╝╚██╗██╔╝██║   ██║██╔════╝      ██╔════╝██╔═══██╗██╔════╝
+ ██╔██╗ ██║█████╗   ╚███╔╝ ██║   ██║███████╗█████╗███████╗██║   ██║██║     
+ ██║╚██╗██║██╔══╝   ██╔██╗ ██║   ██║╚════██║╚════╝╚════██║██║   ██║██║     
+ ██║ ╚████║███████╗██╔╝ ██╗╚██████╔╝███████║      ███████║╚██████╔╝╚██████╗
+ ╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝      ╚══════╝ ╚═════╝  ╚═════╝</pre>
+    <div class="boot-subtitle">// SECURITY OPERATIONS CENTER — v4.2.0 CLASSIFIED //</div>
+    <div class="boot-lines" id="boot-lines"></div>
+    <div class="boot-bar-wrap"><div class="boot-bar" id="boot-bar"></div></div>
+    <div class="boot-pct" id="boot-pct">0%</div>
+  </div>
+</div>
+
+<!-- ═══════════════ LOGIN ═══════════════ -->
+<div id="login" class="hidden">
+  <div class="scanline"></div>
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-header">
+        <div class="login-logo">
+          <div class="hex-shield">
+            <svg width="70" height="80" viewBox="0 0 70 80">
+              <polygon points="35,2 68,18 68,58 35,78 2,58 2,18" fill="none" stroke="#00ff41" stroke-width="1.5"/>
+              <polygon points="35,12 58,24 58,54 35,68 12,54 12,24" fill="none" stroke="#00ff41" stroke-width="0.5" opacity="0.4"/>
+              <text x="35" y="48" text-anchor="middle" fill="#00ff41" font-size="22" font-family="monospace" font-weight="bold">SOC</text>
+            </svg>
+          </div>
+        </div>
+        <div class="login-title">NEXUS-SOC</div>
+        <div class="login-sub">AUTHORIZED PERSONNEL ONLY</div>
+        <div class="login-clearance">CLEARANCE LEVEL: [████████]</div>
+      </div>
+      <div class="login-form">
+        <div class="field-wrap">
+          <label>OPERATOR ID</label>
+          <div class="input-wrap">
+            <span class="prompt">&gt;&gt;</span>
+            <input type="text" id="l-user" placeholder="enter_username" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="field-wrap">
+          <label>ACCESS CODE</label>
+          <div class="input-wrap">
+            <span class="prompt">&gt;&gt;</span>
+            <input type="password" id="l-pass" placeholder="••••••••••••" autocomplete="off">
+          </div>
+        </div>
+        <div class="field-wrap">
+          <label>CLEARANCE ROLE</label>
+          <div class="input-wrap">
+            <span class="prompt">&gt;&gt;</span>
+            <select id="l-role">
+              <option value="analyst">SOC_ANALYST</option>
+              <option value="admin" selected>ADMINISTRATOR</option>
+              <option value="ciso">CISO</option>
+              <option value="threat">THREAT_HUNTER</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-auth" id="btn-auth" onclick="doLogin()">
+          <span class="btn-text">[ AUTHENTICATE ]</span>
+          <div class="btn-scan"></div>
+        </button>
+        <div id="login-err" class="login-err hidden">⛔ ACCESS DENIED — INVALID CREDENTIALS</div>
+        <div class="login-hint">DEMO: admin / nexus2024</div>
+      </div>
+      <div class="login-footer">
+        <span>SYS: ONLINE</span>
+        <span id="login-clock"></span>
+        <span>TLS 1.3 ENCRYPTED</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div id="app" class="hidden">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sb-logo">
+      <svg width="28" height="32" viewBox="0 0 70 80"><polygon points="35,2 68,18 68,58 35,78 2,58 2,18" fill="none" stroke="#00ff41" stroke-width="2"/><text x="35" y="48" text-anchor="middle" fill="#00ff41" font-size="18" font-family="monospace" font-weight="bold">N</text></svg>
+      <div><div class="sb-title">NEXUS-SOC</div><div class="sb-ver">v4.2.0</div></div>
+    </div>
+    <div class="sb-status">
+      <div class="status-dot pulse"></div>
+      <span id="sb-threat-level">THREAT: MODERATE</span>
+    </div>
+    <div class="sb-nav">
+      <div class="nav-section">OPERATIONS</div>
+      <a class="ni active" data-s="dashboard" onclick="go('dashboard')"><span class="ni-icon">⬡</span><span>DASHBOARD</span><span class="ni-badge live" id="nb-live">LIVE</span></a>
+      <a class="ni" data-s="threats" onclick="go('threats')"><span class="ni-icon">☢</span><span>THREAT CENTER</span><span class="ni-badge red" id="nb-threats">0</span></a>
+      <a class="ni" data-s="network" onclick="go('network')"><span class="ni-icon">◈</span><span>NETWORK MAP</span></a>
+      <a class="ni" data-s="packets" onclick="go('packets')"><span class="ni-icon">◎</span><span>PACKET SNIFFER</span><span class="ni-badge yellow">BETA</span></a>
+      <div class="nav-section">ANALYSIS</div>
+      <a class="ni" data-s="scanner" onclick="go('scanner')"><span class="ni-icon">⊕</span><span>VULN SCANNER</span></a>
+      <a class="ni" data-s="logs" onclick="go('logs')"><span class="ni-icon">≡</span><span>SIEM / LOGS</span></a>
+      <a class="ni" data-s="intel" onclick="go('intel')"><span class="ni-icon">◆</span><span>THREAT INTEL</span></a>
+      <div class="nav-section">TOOLS</div>
+      <a class="ni" data-s="crypto" onclick="go('crypto')"><span class="ni-icon">⊛</span><span>CRYPTO LAB</span></a>
+      <a class="ni" data-s="reports" onclick="go('reports')"><span class="ni-icon">▤</span><span>REPORTS</span></a>
+      <a class="ni" data-s="settings" onclick="go('settings')"><span class="ni-icon">⚙</span><span>SETTINGS</span></a>
+    </div>
+    <div class="sb-user">
+      <div class="sb-avatar" id="sb-avatar">AD</div>
+      <div class="sb-uinfo">
+        <div class="sb-uname" id="sb-uname">ADMIN</div>
+        <div class="sb-urole" id="sb-urole">ADMINISTRATOR</div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()" title="Logout">⏻</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-breadcrumb" id="tb-breadcrumb">&gt; DASHBOARD</div>
+        <div class="tb-threat" id="tb-threat">
+          <div class="threat-dot moderate"></div>
+          <span id="tb-threat-txt">THREAT LEVEL: MODERATE</span>
+        </div>
+      </div>
+      <div class="tb-center">
+        <div class="tb-clock" id="tb-clock">00:00:00</div>
+        <div class="tb-date" id="tb-date"></div>
+      </div>
+      <div class="tb-right">
+        <div class="tb-pill green">● FIREWALL: ACTIVE</div>
+        <div class="tb-pill green">● IDS: RUNNING</div>
+        <div class="tb-pill" id="tb-conn">● CONNECTED</div>
+        <div class="tb-bell" onclick="go('threats')" id="tb-bell">🔔 <span id="bell-n">0</span></div>
+        <button class="btn-sm red" onclick="simAttack()">⚡ SIMULATE ATTACK</button>
+      </div>
+    </header>
+
+    <!-- ═══ SECTION: DASHBOARD ═══ -->
+    <section id="s-dashboard" class="sec active">
+      <!-- KPI ROW -->
+      <div class="kpi-row">
+        <div class="kpi-card" id="kpi-threats-card">
+          <div class="kpi-top"><span class="kpi-lbl">ACTIVE THREATS</span><span class="kpi-icon red">☢</span></div>
+          <div class="kpi-val red" id="kv-threats">0</div>
+          <div class="kpi-bar"><div class="kpi-fill red" id="kb-threats" style="width:0%"></div></div>
+          <div class="kpi-sub" id="ks-threats">↑ +0 this hour</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-lbl">ATTACKS BLOCKED</span><span class="kpi-icon green">⛨</span></div>
+          <div class="kpi-val green" id="kv-blocked">0</div>
+          <div class="kpi-bar"><div class="kpi-fill green" id="kb-blocked" style="width:60%"></div></div>
+          <div class="kpi-sub" id="ks-blocked">today</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-lbl">VULNERABILITIES</span><span class="kpi-icon yellow">⚠</span></div>
+          <div class="kpi-val yellow" id="kv-vulns">0</div>
+          <div class="kpi-bar"><div class="kpi-fill yellow" id="kb-vulns" style="width:30%"></div></div>
+          <div class="kpi-sub" id="ks-vulns">across systems</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-lbl">EVENTS / SEC</span><span class="kpi-icon cyan">◎</span></div>
+          <div class="kpi-val cyan" id="kv-eps">0</div>
+          <div class="kpi-bar"><div class="kpi-fill cyan" id="kb-eps" style="width:45%"></div></div>
+          <div class="kpi-sub">real-time feed</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-lbl">IPs BLOCKED</span><span class="kpi-icon orange">⊗</span></div>
+          <div class="kpi-val orange" id="kv-ips">0</div>
+          <div class="kpi-bar"><div class="kpi-fill orange" id="kb-ips" style="width:20%"></div></div>
+          <div class="kpi-sub" id="ks-ips">total blacklist</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top"><span class="kpi-lbl">UPTIME</span><span class="kpi-icon green">▲</span></div>
+          <div class="kpi-val green">99.9%</div>
+          <div class="kpi-bar"><div class="kpi-fill green" style="width:99.9%"></div></div>
+          <div class="kpi-sub green">SLA COMPLIANT</div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="charts-row">
+        <div class="chart-box wide">
+          <div class="box-hdr">
+            <span class="box-title">// NETWORK TRAFFIC MONITOR — LIVE</span>
+            <div class="box-acts">
+              <span class="leg green">▬ NORMAL</span>
+              <span class="leg red">▬ ATTACKS</span>
+              <span class="leg yellow">▬ ANOMALY</span>
+            </div>
+          </div>
+          <canvas id="chart-traffic" height="110"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="box-hdr"><span class="box-title">// ATTACK VECTORS</span></div>
+          <canvas id="chart-attacks" height="160"></canvas>
+        </div>
+      </div>
+
+      <!-- BOTTOM ROW -->
+      <div class="bottom-row">
+        <!-- GEO MAP -->
+        <div class="box geo-box">
+          <div class="box-hdr">
+            <span class="box-title">// GLOBAL THREAT MAP</span>
+            <span class="live-tag">● LIVE</span>
+          </div>
+          <div class="geo-map" id="geo-map">
+            <canvas id="map-canvas" width="580" height="240"></canvas>
+            <div class="map-overlay" id="map-overlay"></div>
+          </div>
+          <div class="geo-origins" id="geo-origins"></div>
+        </div>
+        <!-- LIVE FEED -->
+        <div class="box feed-box">
+          <div class="box-hdr">
+            <span class="box-title">// LIVE THREAT FEED</span>
+            <span class="live-tag">● LIVE</span>
+          </div>
+          <div class="feed-list" id="feed-list"></div>
+        </div>
+        <!-- SYSTEM STATUS -->
+        <div class="box status-box">
+          <div class="box-hdr"><span class="box-title">// SYSTEM STATUS</span></div>
+          <div class="sys-items">
+            <div class="sys-item"><span>FIREWALL</span><div class="sys-bar"><div class="sys-fill green" style="width:95%"></div></div><span class="green">ACTIVE</span></div>
+            <div class="sys-item"><span>IDS/IPS</span><div class="sys-bar"><div class="sys-fill green" style="width:88%"></div></div><span class="green">RUNNING</span></div>
+            <div class="sys-item"><span>WAF</span><div class="sys-bar"><div class="sys-fill green" style="width:100%"></div></div><span class="green">ONLINE</span></div>
+            <div class="sys-item"><span>SIEM</span><div class="sys-bar"><div class="sys-fill cyan" style="width:72%"></div></div><span class="cyan">72% CAP</span></div>
+            <div class="sys-item"><span>VPN GW</span><div class="sys-bar"><div class="sys-fill green" style="width:60%"></div></div><span class="green">STABLE</span></div>
+            <div class="sys-item"><span>ANTIVIRUS</span><div class="sys-bar"><div class="sys-fill yellow" style="width:45%"></div></div><span class="yellow">SCANNING</span></div>
+            <div class="sys-item"><span>BACKUP</span><div class="sys-bar"><div class="sys-fill orange" style="width:30%"></div></div><span class="orange">PENDING</span></div>
+            <div class="sys-item"><span>DNS FILTER</span><div class="sys-bar"><div class="sys-fill green" style="width:100%"></div></div><span class="green">ACTIVE</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: THREATS ═══ -->
+    <section id="s-threats" class="sec">
+      <div class="sec-hdr">
+        <span class="sec-title">// THREAT MANAGEMENT CENTER</span>
+        <div class="sec-acts">
+          <select id="tf-sev" onchange="renderThreats()" class="sel">
+            <option value="all">ALL SEVERITY</option>
+            <option value="critical">CRITICAL</option>
+            <option value="high">HIGH</option>
+            <option value="medium">MEDIUM</option>
+            <option value="low">LOW</option>
+          </select>
+          <select id="tf-status" onchange="renderThreats()" class="sel">
+            <option value="all">ALL STATUS</option>
+            <option value="active">ACTIVE</option>
+            <option value="blocked">BLOCKED</option>
+            <option value="investigating">INVESTIGATING</option>
+          </select>
+          <button class="btn-sm" onclick="renderThreats()">↻ REFRESH</button>
+          <button class="btn-sm red" onclick="clearThreats()">✕ CLEAR ALL</button>
+        </div>
+      </div>
+      <div class="threat-stats-row">
+        <div class="tstat red"><div id="ts-crit">0</div><span>CRITICAL</span></div>
+        <div class="tstat orange"><div id="ts-high">0</div><span>HIGH</span></div>
+        <div class="tstat yellow"><div id="ts-med">0</div><span>MEDIUM</span></div>
+        <div class="tstat green"><div id="ts-low">0</div><span>LOW</span></div>
+        <div class="tstat cyan"><div id="ts-total">0</div><span>TOTAL</span></div>
+        <div class="tstat green"><div id="ts-blocked">0</div><span>BLOCKED</span></div>
+      </div>
+      <div class="table-wrap">
+        <table class="t-table" id="threats-table">
+          <thead>
+            <tr>
+              <th>SEV</th><th>TYPE</th><th>SOURCE IP</th><th>COUNTRY</th>
+              <th>TARGET</th><th>PROTO</th><th>PORT</th><th>TIMESTAMP</th>
+              <th>STATUS</th><th>SCORE</th><th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="threats-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: NETWORK ═══ -->
+    <section id="s-network" class="sec">
+      <div class="sec-hdr">
+        <span class="sec-title">// NETWORK TOPOLOGY MAP</span>
+        <div class="sec-acts">
+          <button class="btn-sm" onclick="initNetwork()">↻ REFRESH</button>
+          <button class="btn-sm" onclick="toggleNetAnim()">⏸ PAUSE</button>
+        </div>
+      </div>
+      <div class="net-layout">
+        <div class="net-canvas-box">
+          <canvas id="net-canvas" width="820" height="460"></canvas>
+        </div>
+        <div class="net-info">
+          <div class="box-hdr"><span class="box-title">// DEVICES</span></div>
+          <div id="net-devices"></div>
+          <div class="box-hdr" style="margin-top:16px"><span class="box-title">// BANDWIDTH</span></div>
+          <canvas id="chart-bw" height="120"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: PACKET SNIFFER ═══ -->
+    <section id="s-packets" class="sec">
+      <div class="sec-hdr">
+        <span class="sec-title">// PACKET ANALYZER — WIRESHARK MODE</span>
+        <div class="sec-acts">
+          <select id="pkt-iface" class="sel">
+            <option>eth0 — 192.168.1.1</option>
+            <option>wlan0 — 10.0.0.1</option>
+            <option>lo — 127.0.0.1</option>
+            <option>any — ALL INTERFACES</option>
+          </select>
+          <select id="pkt-filter" class="sel">
+            <option value="all">ALL PROTOCOLS</option>
+            <option value="TCP">TCP</option>
+            <option value="UDP">UDP</option>
+            <option value="HTTP">HTTP</option>
+            <option value="DNS">DNS</option>
+            <option value="ICMP">ICMP</option>
+            <option value="ARP">ARP</option>
+          </select>
+          <button class="btn-sm green" id="pkt-start" onclick="startCapture()">▶ START CAPTURE</button>
+          <button class="btn-sm red" id="pkt-stop" onclick="stopCapture()" style="display:none">⬛ STOP</button>
+          <button class="btn-sm" onclick="clearPackets()">✕ CLEAR</button>
+          <button class="btn-sm" onclick="exportPcap()">⬇ EXPORT .PCAP</button>
+        </div>
+      </div>
+      <div class="pkt-stats-row">
+        <div class="pkt-stat"><span id="ps-total">0</span> PACKETS</div>
+        <div class="pkt-stat green"><span id="ps-tcp">0</span> TCP</div>
+        <div class="pkt-stat cyan"><span id="ps-udp">0</span> UDP</div>
+        <div class="pkt-stat yellow"><span id="ps-dns">0</span> DNS</div>
+        <div class="pkt-stat orange"><span id="ps-http">0</span> HTTP</div>
+        <div class="pkt-stat red"><span id="ps-sus">0</span> SUSPICIOUS</div>
+        <div class="pkt-stat"><span id="ps-bps">0</span> KB/S</div>
+      </div>
+      <div class="pkt-table-wrap">
+        <table class="t-table pkt-table">
+          <thead>
+            <tr><th>#</th><th>TIME</th><th>SRC IP</th><th>DST IP</th><th>PROTO</th><th>SRC PORT</th><th>DST PORT</th><th>LENGTH</th><th>TTL</th><th>FLAGS</th><th>INFO</th></tr>
+          </thead>
+          <tbody id="pkt-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pkt-detail" id="pkt-detail">
+        <div class="box-hdr"><span class="box-title">// PACKET INSPECTOR — click a packet to inspect</span></div>
+        <div id="pkt-detail-content" class="pkt-detail-content"></div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: SCANNER ═══ -->
+    <section id="s-scanner" class="sec">
+      <div class="sec-hdr"><span class="sec-title">// VULNERABILITY SCANNER — CVE DATABASE</span></div>
+      <div class="scanner-layout">
+        <div class="scanner-ctrl">
+          <div class="box-hdr"><span class="box-title">// SCAN CONFIGURATION</span></div>
+          <div class="fld"><label>TARGET (IP/CIDR/HOST)</label><input type="text" id="sc-target" value="192.168.1.0/24" class="inp"></div>
+          <div class="fld"><label>SCAN TYPE</label>
+            <select id="sc-type" class="sel full">
+              <option value="quick">QUICK — Common Ports</option>
+              <option value="full">FULL — All 65535 Ports</option>
+              <option value="vuln">VULN — CVE Database</option>
+              <option value="stealth">STEALTH — SYN Scan</option>
+              <option value="udp">UDP — UDP Scan</option>
+            </select>
+          </div>
+          <div class="fld"><label>INTENSITY: <span id="sc-int-val">3</span>/5</label>
+            <input type="range" min="1" max="5" value="3" id="sc-int" oninput="document.getElementById('sc-int-val').textContent=this.value">
+          </div>
+          <div class="fld"><label>PORT RANGE</label><input type="text" id="sc-ports" value="1-1024" class="inp"></div>
+          <div class="fld"><label>OPTIONS</label>
+            <div class="chk-grp">
+              <label><input type="checkbox" checked id="sc-os"> OS Detection</label>
+              <label><input type="checkbox" checked id="sc-svc"> Service Version</label>
+              <label><input type="checkbox" id="sc-script"> NSE Scripts</label>
+              <label><input type="checkbox" id="sc-cve"> CVE Lookup</label>
+              <label><input type="checkbox" id="sc-brute"> Auth Brute-Force</label>
+            </div>
+          </div>
+          <button class="btn-scan" id="sc-btn" onclick="startScan()">▶ LAUNCH SCAN</button>
+          <button class="btn-sm" id="sc-stop" onclick="stopScan()" style="display:none;margin-top:8px;width:100%">⬛ ABORT SCAN</button>
+        </div>
+        <div class="scanner-out">
+          <div class="scan-prog-box">
+            <div class="scan-status-line">
+              <span id="sc-status">IDLE — AWAITING TARGET</span>
+              <span id="sc-pct-txt">0%</span>
+            </div>
+            <div class="prog-wrap"><div class="prog-inner" id="sc-prog" style="width:0%"></div></div>
+            <div class="scan-terminal" id="sc-terminal"></div>
+          </div>
+          <div id="sc-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: LOGS / SIEM ═══ -->
+    <section id="s-logs" class="sec">
+      <div class="sec-hdr">
+        <span class="sec-title">// SIEM — SECURITY INFORMATION & EVENT MANAGEMENT</span>
+        <div class="sec-acts">
+          <input type="text" id="log-search" placeholder="search logs..." class="inp" style="width:200px" oninput="renderLogs()">
+          <select id="log-lvl" class="sel" onchange="renderLogs()">
+            <option value="all">ALL LEVELS</option>
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="ERROR">ERROR</option>
+            <option value="WARN">WARN</option>
+            <option value="INFO">INFO</option>
+            <option value="DEBUG">DEBUG</option>
+          </select>
+          <select id="log-src" class="sel" onchange="renderLogs()">
+            <option value="all">ALL SOURCES</option>
+            <option value="Firewall">Firewall</option>
+            <option value="IDS">IDS</option>
+            <option value="WAF">WAF</option>
+            <option value="Auth">Auth</option>
+            <option value="VPN">VPN</option>
+          </select>
+          <button class="btn-sm" onclick="exportLogs()">⬇ EXPORT</button>
+          <button class="btn-sm red" onclick="clearLogs()">✕ CLEAR</button>
+        </div>
+      </div>
+      <div class="log-kpi-row">
+        <div class="lkpi red"><span id="lk-crit">0</span><div>CRITICAL</div></div>
+        <div class="lkpi orange"><span id="lk-err">0</span><div>ERROR</div></div>
+        <div class="lkpi yellow"><span id="lk-warn">0</span><div>WARNING</div></div>
+        <div class="lkpi cyan"><span id="lk-info">0</span><div>INFO</div></div>
+        <div class="lkpi"><span id="lk-total">0</span><div>TOTAL</div></div>
+        <div class="lkpi green"><span id="lk-rate">0</span><div>EPS</div></div>
+      </div>
+      <div class="log-term" id="log-term"></div>
+    </section>
+
+    <!-- ═══ SECTION: THREAT INTEL ═══ -->
+    <section id="s-intel" class="sec">
+      <div class="sec-hdr">
+        <span class="sec-title">// THREAT INTELLIGENCE PLATFORM</span>
+        <div class="sec-acts">
+          <button class="btn-sm" onclick="refreshIntel()">↻ REFRESH FEEDS</button>
+        </div>
+      </div>
+      <div class="intel-layout">
+        <div class="intel-lookup">
+          <div class="box-hdr"><span class="box-title">// IP REPUTATION LOOKUP</span></div>
+          <div class="fld"><label>IP ADDRESS / DOMAIN / HASH</label>
+            <div class="inp-row">
+              <input type="text" id="intel-query" placeholder="8.8.8.8 or malware.exe hash..." class="inp">
+              <button class="btn-sm green" onclick="lookupIntel()">LOOKUP</button>
+            </div>
+          </div>
+          <div id="intel-result" class="intel-result">
+            <p class="dim">Enter an IP, domain, or file hash to query threat intelligence feeds.</p>
+          </div>
+        </div>
+        <div class="intel-feeds">
+          <div class="box-hdr"><span class="box-title">// LIVE THREAT FEEDS</span></div>
+          <div id="intel-feeds-list"></div>
+        </div>
+        <div class="intel-ioc">
+          <div class="box-hdr"><span class="box-title">// IOC DATABASE</span></div>
+          <div id="intel-ioc-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: CRYPTO ═══ -->
+    <section id="s-crypto" class="sec">
+      <div class="sec-hdr"><span class="sec-title">// CRYPTOGRAPHY LABORATORY</span></div>
+      <div class="crypto-grid">
+        <div class="crypto-box">
+          <div class="box-hdr"><span class="box-title">// AES-256-GCM ENCRYPTION</span></div>
+          <div class="fld"><label>PLAINTEXT</label><textarea id="aes-in" rows="4" class="inp" placeholder="Enter message to encrypt..."></textarea></div>
+          <div class="fld"><label>SECRET KEY</label>
+            <div class="inp-row"><input type="text" id="aes-key" class="inp" placeholder="256-bit key..."><button class="btn-sm" onclick="genKey('aes-key',32)">⊕ GEN</button></div>
+          </div>
+          <div class="inp-row" style="margin:10px 0">
+            <button class="btn-crypto" onclick="aesEncrypt()">🔒 ENCRYPT</button>
+            <button class="btn-crypto sec" onclick="aesDecrypt()">🔓 DECRYPT</button>
+          </div>
+          <div class="fld"><label>OUTPUT</label><textarea id="aes-out" rows="4" class="inp" readonly></textarea></div>
+        </div>
+
+        <div class="crypto-box">
+          <div class="box-hdr"><span class="box-title">// HASH GENERATOR</span></div>
+          <div class="fld"><label>INPUT</label><textarea id="hash-in" rows="3" class="inp" placeholder="Text to hash..."></textarea></div>
+          <div class="fld"><label>ALGORITHM</label>
+            <select id="hash-algo" class="sel full">
+              <option>SHA-256</option><option>SHA-384</option><option>SHA-512</option><option>SHA-1</option>
+            </select>
+          </div>
+          <button class="btn-crypto" onclick="doHash()" style="margin-bottom:10px"># COMPUTE HASH</button>
+          <div class="fld"><label>DIGEST</label><textarea id="hash-out" rows="3" class="inp" readonly></textarea></div>
+          <div class="inp-row">
+            <input type="text" id="hash-cmp" class="inp" placeholder="Compare hash...">
+            <button class="btn-sm" onclick="verifyHash()">VERIFY</button>
+            <span id="hash-match"></span>
+          </div>
+        </div>
+
+        <div class="crypto-box">
+          <div class="box-hdr"><span class="box-title">// PASSWORD GENERATOR</span></div>
+          <div class="fld"><label>LENGTH: <span id="pwd-len-lbl">32</span> chars</label>
+            <input type="range" min="8" max="128" value="32" id="pwd-len" oninput="updatePwdLen();genPwd()">
+          </div>
+          <div class="chk-grp">
+            <label><input type="checkbox" id="pw-up" checked onchange="genPwd()"> UPPERCASE (A-Z)</label>
+            <label><input type="checkbox" id="pw-lo" checked onchange="genPwd()"> LOWERCASE (a-z)</label>
+            <label><input type="checkbox" id="pw-nu" checked onchange="genPwd()"> NUMBERS (0-9)</label>
+            <label><input type="checkbox" id="pw-sy" checked onchange="genPwd()"> SYMBOLS (!@#$...)</label>
+            <label><input type="checkbox" id="pw-am" onchange="genPwd()"> AMBIGUOUS FREE</label>
+          </div>
+          <button class="btn-crypto" onclick="genPwd()" style="margin:10px 0">⊕ GENERATE</button>
+          <div class="pwd-out" id="pwd-out" onclick="copyPwd()" title="Click to copy">CLICK GENERATE</div>
+          <div class="pwd-strength" id="pwd-str"></div>
+          <div class="pwd-entropy" id="pwd-ent"></div>
+        </div>
+
+        <div class="crypto-box">
+          <div class="box-hdr"><span class="box-title">// SSL/TLS CERTIFICATE INSPECTOR</span></div>
+          <div class="fld"><label>DOMAIN</label>
+            <div class="inp-row">
+              <input type="text" id="ssl-dom" value="google.com" class="inp">
+              <button class="btn-sm green" onclick="checkSSL()">INSPECT</button>
+            </div>
+          </div>
+          <div id="ssl-res" class="ssl-res"><p class="dim">Enter a domain to inspect its SSL certificate.</p></div>
+        </div>
+
+        <div class="crypto-box">
+          <div class="box-hdr"><span class="box-title">// BASE64 ENCODER/DECODER</span></div>
+          <div class="fld"><label>INPUT</label><textarea id="b64-in" rows="3" class="inp" placeholder="Text or Base64..."></textarea></div>
+          <div class="inp-row" style="margin:10px 0">
+            <button class="btn-crypto" onclick="b64enc()">ENCODE →</button>
+            <button class="btn-crypto sec" onclick="b64dec()">← DECODE</button>
+          </div>
+          <div class="fld"><label>OUTPUT</label><textarea id="b64-out" rows="3" class="inp" readonly></textarea></div>
+        </div>
+
+        <div class="crypto-box">
+          <div class="box-hdr"><span class="box-title">// XOR CIPHER</span></div>
+          <div class="fld"><label>MESSAGE</label><textarea id="xor-in" rows="3" class="inp" placeholder="Message..."></textarea></div>
+          <div class="fld"><label>KEY</label><input type="text" id="xor-key" class="inp" placeholder="XOR key..."></div>
+          <div class="inp-row" style="margin:10px 0">
+            <button class="btn-crypto" onclick="xorCipher()">XOR TRANSFORM</button>
+          </div>
+          <div class="fld"><label>OUTPUT (HEX)</label><textarea id="xor-out" rows="3" class="inp" readonly></textarea></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: REPORTS ═══ -->
+    <section id="s-reports" class="sec">
+      <div class="sec-hdr"><span class="sec-title">// SECURITY REPORTS & ANALYTICS</span></div>
+      <div class="reports-layout">
+        <div class="report-ctrl">
+          <div class="box-hdr"><span class="box-title">// REPORT GENERATOR</span></div>
+          <div class="fld"><label>REPORT TYPE</label>
+            <select id="rpt-type" class="sel full">
+              <option value="executive">Executive Summary</option>
+              <option value="technical">Technical Deep-Dive</option>
+              <option value="compliance">ISO 27001 Compliance</option>
+              <option value="incident">Incident Response</option>
+              <option value="pentest">Penetration Test</option>
+              <option value="risk">Risk Assessment</option>
+            </select>
+          </div>
+          <div class="fld"><label>TIME PERIOD</label>
+            <select id="rpt-period" class="sel full">
+              <option>Last 24 Hours</option>
+              <option>Last 7 Days</option>
+              <option selected>Last 30 Days</option>
+              <option>Last Quarter</option>
+              <option>Last Year</option>
+            </select>
+          </div>
+          <div class="fld"><label>INCLUDE SECTIONS</label>
+            <div class="chk-grp">
+              <label><input type="checkbox" checked> Executive Summary</label>
+              <label><input type="checkbox" checked> Attack Statistics</label>
+              <label><input type="checkbox" checked> Vulnerability Report</label>
+              <label><input type="checkbox" checked> Recommendations</label>
+              <label><input type="checkbox" checked> IOC Indicators</label>
+              <label><input type="checkbox"> Raw Log Data</label>
+            </div>
+          </div>
+          <button class="btn-scan" onclick="genReport()">▤ GENERATE REPORT</button>
+          <button class="btn-sm" style="width:100%;margin-top:8px" onclick="exportReport()">⬇ EXPORT PDF</button>
+        </div>
+        <div class="report-preview" id="rpt-preview">
+          <div class="rpt-empty">
+            <div style="font-size:60px;opacity:0.2">▤</div>
+            <p class="dim">Configure and generate a report</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION: SETTINGS ═══ -->
+    <section id="s-settings" class="sec">
+      <div class="sec-hdr"><span class="sec-title">// SYSTEM CONFIGURATION</span></div>
+      <div class="settings-grid">
+        <div class="set-card">
+          <div class="box-hdr"><span class="box-title">// ALERTS & NOTIFICATIONS</span></div>
+          <div class="set-row"><span>Real-time Alerts</span><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>Email Notifications</span><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>Slack Webhook</span><label class="tog"><input type="checkbox"><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>Alarm Sound</span><label class="tog"><input type="checkbox"><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>Critical Threshold (score)</span><input type="number" value="7" min="1" max="10" class="inp-sm"></div>
+        </div>
+        <div class="set-card">
+          <div class="box-hdr"><span class="box-title">// DATA RETENTION</span></div>
+          <div class="set-row"><span>Log Retention (days)</span><input type="number" value="90" class="inp-sm"></div>
+          <div class="set-row"><span>Alert Retention (days)</span><input type="number" value="30" class="inp-sm"></div>
+          <div class="set-row"><span>Auto Purge</span><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>Log Compression</span><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>Encrypted Storage</span><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+        </div>
+        <div class="set-card">
+          <div class="box-hdr"><span class="box-title">// INTEGRATIONS</span></div>
+          <div class="set-row"><span>Splunk SIEM</span><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>VirusTotal API</span><label class="tog"><input type="checkbox"><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>Shodan API</span><label class="tog"><input type="checkbox"><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>Active Directory</span><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>TheHive SOAR</span><label class="tog"><input type="checkbox"><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>MISP Threat Sharing</span><label class="tog"><input type="checkbox"><span class="tog-sl"></span></label></div>
+        </div>
+        <div class="set-card">
+          <div class="box-hdr"><span class="box-title">// SECURITY HARDENING</span></div>
+          <div class="set-row"><span>Force 2FA</span><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>Session Timeout (min)</span><input type="number" value="30" class="inp-sm"></div>
+          <div class="set-row"><span>Audit Trail</span><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>IP Whitelist</span><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+          <div class="set-row"><span>Brute-Force Protection</span><label class="tog"><input type="checkbox" checked><span class="tog-sl"></span></label></div>
+          <button class="btn-sm red" style="width:100%;margin-top:12px" onclick="alert('All sessions revoked.')">⚠ REVOKE ALL SESSIONS</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
